@@ -3116,6 +3116,11 @@ impl Connection<'_> {
             if !self.check_id_whitelist().await {
                 return false;
             }
+            if crate::xen::is_blocked(&lr.my_id) {
+                self.send_login_error_before_close("This device was removed by the host")
+                    .await;
+                return false;
+            }
             match lr.union {
                 Some(login_request::Union::FileTransfer(ft)) => {
                     if !Self::permission(
@@ -3280,6 +3285,7 @@ impl Connection<'_> {
                     self.try_start_cm(lr.my_id, lr.my_name, false);
                 } else {
                     self.update_failure_with_scope(failure, true, 0, FailureScope::Default);
+                    crate::xen::remember(&lr.my_id, &lr.my_name);
                     if !self.begin_trusted_device().await {
                         return false;
                     }

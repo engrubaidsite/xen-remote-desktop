@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../common.dart';
 import '../../common/widgets/dialog.dart';
+import '../../common/widgets/xen.dart';
 import '../../common/widgets/login.dart';
 import '../../consts.dart';
 import '../../models/model.dart';
@@ -1039,6 +1040,17 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             !outgoingOnly &&
             !hideSecuritySettings)
           SettingsSection(title: Text('2FA'), tiles: tfaTiles),
+        if (isAndroid && !disabledSettings && !outgoingOnly)
+          CustomSettingsSection(
+              child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Trusted devices',
+                            style: Theme.of(context).textTheme.titleMedium),
+                        const XenTrustedDevices(),
+                      ]))),
         if (isAndroid &&
             !disabledSettings &&
             !outgoingOnly &&
@@ -1059,14 +1071,18 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         SettingsSection(
           title: Text(translate("About")),
           tiles: [
+            CustomSettingsTile(
+                child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: xenAboutLines())),
             SettingsTile(
                 onPressed: (context) async {
-                  await launchUrl(Uri.parse(url));
+                  await launchUrl(Uri.parse(kXenCompanySite));
                 },
                 title: Text('${translate('Version')}: $version'),
                 value: Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('rustdesk.com',
+                  child: Text('urubaid.site/urfrequency',
                       style: TextStyle(
                         decoration: TextDecoration.underline,
                       )),
@@ -1207,21 +1223,21 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
 void showAbout(OverlayDialogManager dialogManager) {
   dialogManager.show((setState, close, context) {
     return CustomAlertDialog(
-      title: Text(translate('About RustDesk')),
+      title: Text('About $kXenAppName'),
       content: Wrap(direction: Axis.vertical, spacing: 12, children: [
         Text('Version: $version'),
         InkWell(
             onTap: () async {
-              const url = 'https://rustdesk.com/';
-              await launchUrl(Uri.parse(url));
+              await launchUrl(Uri.parse(kXenCompanySite));
             },
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('rustdesk.com',
+              child: Text('urubaid.site/urfrequency',
                   style: TextStyle(
                     decoration: TextDecoration.underline,
                   )),
             )),
+        xenAboutLines(),
       ]),
       actions: [],
     );
