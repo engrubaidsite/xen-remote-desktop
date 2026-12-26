@@ -25,6 +25,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
+import 'package:flutter_hbb/common/widgets/xen.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -295,6 +296,18 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
     final showOneTime = model.approveMode != 'click' &&
         model.verificationMethod != kUsePermanentPassword;
+    if (!showOneTime) {
+      return Container(
+        margin: EdgeInsets.only(left: 20.0, right: 16, top: 13, bottom: 13),
+        padding: EdgeInsets.only(left: 9),
+        decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: MyTheme.accent, width: 2))),
+        child: XenLocalInfo(
+            onEdit: bind.isDisableSettings()
+                ? null
+                : () => DesktopSettingPage.switch2page(SettingsTabKey.safety)),
+      );
+    }
     return Container(
       margin: EdgeInsets.only(left: 20.0, right: 16, top: 13, bottom: 13),
       child: Row(

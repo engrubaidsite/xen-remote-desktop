@@ -161,7 +161,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
           : stateGlobal.svcStatus.value == SvcStatus.connecting
               ? translate("connecting_status")
               : stateGlobal.svcStatus.value == SvcStatus.notReady
-                  ? translate("not_ready_status")
+                  ? 'Internet ID offline · Local Wi-Fi (IP) works'
                   : translate('Ready'),
       style: TextStyle(fontSize: em),
     );

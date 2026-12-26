@@ -1,8 +1,11 @@
 // Xen Remote Desktop: About details and the trusted-device list.
 // Developer: Claude AI | Owner: Ubaid UR Rehman | Company: UR Frequency
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../common.dart';
@@ -166,5 +169,90 @@ class _XenTrustedDevicesState extends State<XenTrustedDevices> {
           onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Refresh')),
     ));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows);
+  }
+}
+
+/// Shown instead of the one-time password: permanent password status and the
+/// local addresses other devices on the same Wi-Fi can connect to.
+class XenLocalInfo extends StatefulWidget {
+  final VoidCallback? onEdit;
+  const XenLocalInfo({Key? key, this.onEdit}) : super(key: key);
+
+  @override
+  State<XenLocalInfo> createState() => _XenLocalInfoState();
+}
+
+class _XenLocalInfoState extends State<XenLocalInfo> {
+  bool? _pwSet;
+  List<String> _ips = [];
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    bool? set;
+    try {
+      set = (await bind.mainGetCommon(key: 'permanent-password-set')) == 'true';
+    } catch (_) {}
+    final ips = <String>[];
+    try {
+      for (final ni in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+        for (final a in ni.addresses) {
+          if (!a.isLoopback && !a.address.startsWith('169.254.')) ips.add(a.address);
+        }
+      }
+    } catch (_) {}
+    if (mounted) setState(() { _pwSet = set; _ips = ips; });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.5);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Permanent password', style: TextStyle(fontSize: 14, color: muted)),
+      InkWell(
+        onTap: widget.onEdit,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            Icon(_pwSet == true ? Icons.check_circle : Icons.warning_amber_rounded,
+                size: 18, color: _pwSet == true ? const Color(0xFF18A62A) : Colors.orange),
+            const SizedBox(width: 6),
+            Flexible(
+                child: Text(
+                    _pwSet == null
+                        ? '…'
+                        : _pwSet!
+                            ? 'Set — never changes'
+                            : 'Not set — tap to set it',
+                    style: const TextStyle(fontSize: 15))),
+            if (widget.onEdit != null) const Icon(Icons.edit, size: 18, color: Colors.grey),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text('Connect on your Wi-Fi with this IP', style: TextStyle(fontSize: 14, color: muted)),
+      if (_ips.isEmpty) const Text('No network', style: TextStyle(fontSize: 15)),
+      for (final ip in _ips)
+        GestureDetector(
+          onDoubleTap: () {
+            Clipboard.setData(ClipboardData(text: ip));
+            showToast('Copied $ip');
+          },
+          child: SelectableText(ip,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        ),
+    ]);
   }
 }
