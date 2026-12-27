@@ -17,6 +17,8 @@ import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import 'home_page.dart';
+import 'settings_page.dart';
+import '../../common/widgets/xen_home.dart';
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget implements PageShape {
@@ -80,6 +82,17 @@ class _ConnectionPageState extends State<ConnectionPage> {
   @override
   Widget build(BuildContext context) {
     Provider.of<FfiModel>(context);
+    if (!isIOS) {
+      return XenHome(
+        mobile: true,
+        onOpenSecurity: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => Scaffold(
+                    appBar: AppBar(title: Text(translate('Settings'))),
+                    body: SettingsPage()))),
+      );
+    }
     return CustomScrollView(
       slivers: [
         SliverList(

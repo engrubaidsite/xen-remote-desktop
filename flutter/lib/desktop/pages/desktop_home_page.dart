@@ -26,6 +26,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
 import 'package:flutter_hbb/common/widgets/xen.dart';
+import 'package:flutter_hbb/common/widgets/xen_home.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -61,6 +62,26 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
+    if (!isIncomingOnly) {
+      return _buildBlock(
+          child: XenHome(
+        top: [
+          buildPresetPasswordWarning(),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+            ),
+          ),
+        ],
+        onOpenSecurity: bind.isDisableSettings()
+            ? null
+            : () => DesktopSettingPage.switch2page(SettingsTabKey.safety),
+        onOpenSettings: bind.isDisableSettings()
+            ? null
+            : () => DesktopSettingPage.switch2page(SettingsTabKey.general),
+      ));
+    }
     return _buildBlock(
         child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
