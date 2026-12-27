@@ -8,6 +8,16 @@ pub const OPTION_BLOCKED: &str = "xen-blocked";
 
 /// Local-network friendly defaults. Users can still change each of them in Settings.
 pub fn apply_defaults() {
+    // On Windows the app is installed, run as a service and shown as "XenRemote"
+    // (letters only, as RustDesk requires). Linux and Android keep the internal
+    // name because their packages use it for file paths.
+    #[cfg(windows)]
+    {
+        let mut n = config::APP_NAME.write().unwrap();
+        if *n == "RustDesk" {
+            *n = "XenRemote".to_owned();
+        }
+    }
     let mut d = config::DEFAULT_SETTINGS.write().unwrap();
     for (k, v) in [
         ("verification-method", "use-permanent-password"),

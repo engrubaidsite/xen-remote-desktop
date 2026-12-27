@@ -3095,7 +3095,7 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  final name = bind.isCustomClient() ? bind.mainGetAppNameSync() : 'Xen Remote Desktop';
+  final name = 'Xen Remote Desktop';
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;
@@ -4269,7 +4269,7 @@ List<String> getPrinterNames() {
 String _appName = '';
 String get appName {
   if (_appName.isEmpty) {
-    _appName = bind.isCustomClient() ? bind.mainGetAppNameSync() : 'Xen Remote Desktop';
+    _appName = 'Xen Remote Desktop';
   }
   return _appName;
 }

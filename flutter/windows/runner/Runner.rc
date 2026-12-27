@@ -94,7 +94,7 @@ BEGIN
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "rustdesk" "\0"
             VALUE "LegalCopyright", "Ubaid UR Rehman - UR Frequency. Based on RustDesk © Purslane Tech Pte. Ltd., AGPL-3.0" "\0"
-            VALUE "OriginalFilename", "rustdesk.exe" "\0"
+            VALUE "OriginalFilename", "XenRemote.exe" "\0"
             VALUE "ProductName", "Xen Remote Desktop" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
